@@ -300,6 +300,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
 .dstep{border-left:4px solid var(--line);padding:4px 0 6px 12px;margin:8px 0}.dstep.okstep{border-left-color:var(--ok)}.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.mono{font-family:var(--mono)}
 .reveal{border:2px solid var(--accent)!important}.eqbig{font-family:var(--mono);font-size:1.25rem;margin:6px 0}.eqbig b{color:var(--accent);font-size:1.4rem}
 .barsvg{width:100%;max-width:460px;height:auto;display:block}
+.dwrap{align-items:start}.t2card{border:3px solid var(--accent);border-radius:16px;padding:12px 14px;margin:8px 0 12px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));display:grid;gap:10px}.t2head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}.t2head b{font-family:var(--display);font-size:1.3rem}.t2head span{font-family:var(--mono);font-weight:700;color:var(--muted)}.t2tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.t2tile{border-radius:12px;padding:10px 12px;display:grid;gap:2px;background:var(--panel);border:2px solid}.t2tile.s20{border-color:#0d9488}.t2tile.s22{border-color:#ea580c}.t2tile .iso{font-weight:800;font-size:.95rem}.t2tile.s20 .iso{color:#0d9488}.t2tile.s22 .iso{color:#ea580c}.t2tile b{font-family:var(--display);font-size:2.3rem;line-height:1.05;color:var(--ink)}.t2tile b small{font-size:1rem;font-weight:700;color:var(--muted)}.t2tile em{font-style:normal;font-family:var(--mono);font-size:1.5rem;font-weight:800;color:var(--ink)}@media (max-width:420px){.t2tile b{font-size:1.8rem}.t2tile em{font-size:1.2rem}}.dcalc{display:grid;gap:8px;position:sticky;top:12px}.dcalc h3{margin:0}#printReport .dcalc{display:none!important}
 .cer p{line-height:2.4}.blank{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
 @media (max-width:760px){.bench{grid-template-columns:1fr}.pool{grid-template-columns:repeat(20,1fr);min-height:0}.analyzer{min-height:56px}}
 @media (max-width:480px){.atoms2{grid-template-columns:1fr}.pool{grid-template-columns:repeat(10,1fr)}}
@@ -643,9 +644,11 @@ const dOK=()=>{const a=dFrac(20,pdv('f20'))[0]&&dFrac(22,pdv('f22'))[0],b=a&&dCo
 const pDDone=()=>dOK().c&&!!S.pD.rev;
 function pD(){const st=S.pD,ok=dOK(),t=t2(),inp=(k,lbl,w)=>{const f=fbPD[k];return `<input class="calc ${f?(f[0]?'ok':'no'):''}" data-pd="${k}" data-key="pd-${k}" value="${esc(st.in[k]||'')}" inputmode="decimal" style="width:${w||90}px" aria-label="${lbl}" ${f&&f[0]?'readonly':''}>`};
  const p20=r2(100*f20x()),p22=r2(100*f22x()),diff=r2(avgX()-20.5);
- return `<section><div class="shead"><div class="t"><p class="eyebrow">Part D · 7 min</p><h2>Calculate the average atomic mass</h2><p>Use your <b>Trial 2</b> data (50 atoms): ${t.a} My-20 atoms (${p20}%) and ${t.b} My-22 atoms (${p22}%).</p></div></div>
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Part D · 7 min</p><h2>Calculate the average atomic mass</h2><p>Use <b>your Trial 2 data</b> (shown below) for every step.</p></div></div>
+ <div class="t2card" role="region" aria-label="Your Trial 2 data"><div class="t2head"><b>📊 Your Trial 2 data</b><span>50 atoms collected</span></div>
+  <div class="t2tiles"><div class="t2tile s20"><span class="iso">My-20 · 20.0 amu</span><b>${t.a} <small>atoms</small></b><em>${p20}%</em></div><div class="t2tile s22"><span class="iso">My-22 · 22.0 amu</span><b>${t.b} <small>atoms</small></b><em>${p22}%</em></div></div></div>
  <div class="formula"><b>Average Atomic Mass</b><span>= (Mass of Isotope 1 × Fractional Abundance) + (Mass of Isotope 2 × Fractional Abundance)</span><span class="small">Mystarium: (20.0 × fraction of My-20) + (22.0 × fraction of My-22)</span></div>
- <div class="card station2"><h3>Interactive calculation station</h3>
+ <div class="wide dwrap"><div class="card station2"><h3>Interactive calculation station</h3>
   <div class="dstep ${ok.a?'okstep':''}"><p><b>Step 1.</b> Convert both percentages into decimals (${T('fractional abundance')}).</p>
    <div class="eqrow"><span>My-20 fractional abundance:</span>${inp('f20','My-20 fractional abundance')}</div>${fbPD.f20&&!fbPD.f20[0]?fbB(fbPD.f20):''}
    <div class="eqrow"><span>My-22 fractional abundance:</span>${inp('f22','My-22 fractional abundance')}</div>${fbPD.f22&&!fbPD.f22[0]?fbB(fbPD.f22):''}
@@ -657,17 +660,32 @@ function pD(){const st=S.pD,ok=dOK(),t=t2(),inp=(k,lbl,w)=>{const f=fbPD[k];retu
   ${ok.b?`<div class="dstep ${ok.c?'okstep':''}"><p><b>Step 3.</b> Add the contributions.</p>
    <div class="eqrow"><span class="mono">Average Atomic Mass = ${esc(st.in.c20)} + ${esc(st.in.c22)} =</span>${inp('avg','Average atomic mass in amu',100)}<span>amu</span></div>${fbPD.avg&&!fbPD.avg[0]?fbB(fbPD.avg):''}
    ${hint('d3','Add the two numbers from Step 2. Your answer must fall between 20.0 and 22.0 amu, closer to the more abundant isotope.')}</div>`:''}
-  ${ok.c?'':`<div class="row"><button class="btn" id="pdChk">${ok.b?'Check My Answer':'Check this step'}</button><button class="btn ghost sm" data-opencalc type="button">🧮 Calculator</button><span class="small muted">Reasonable rounding is accepted.</span></div>`}
+  ${ok.c?'':`<div class="row"><button class="btn" id="pdChk">${ok.b?'Check My Answer':'Check this step'}</button><span class="small muted">Reasonable rounding is accepted.</span></div>`}
   ${ok.c?`<p class="fb ok">✓ Your experimental average atomic mass: <b>${esc(st.in.avg)} amu</b>.</p>`:''}</div>
+ <div class="card dcalc" id="dcalc" role="group" aria-label="Part D calculator">${dcalcHTML()}</div></div>
  ${ok.c?(st.rev?`<div class="card reveal"><h3>The expected (theoretical) value</h3><p>The analyzer’s hidden settings were <b>75% My-20</b> and <b>25% My-22</b>.</p><p class="eqbig">(20.0 × 0.75) + (22.0 × 0.25) = 15.0 + 5.5 = <b>20.5 amu</b></p>
    <table class="tbl4"><tbody><tr><td>Your experimental value (Trial 2)</td><td><b>${r2(avgX())} amu</b></td></tr><tr><td>${T('theoretical value','Theoretical value')}</td><td><b>20.5 amu</b></td></tr><tr><td>Difference</td><td>${diff>0?'+':''}${diff} amu</td></tr></tbody></table>
    <p>Your value may differ from 20.5 amu because your 50 atoms were collected at <b>random</b>: ${Math.abs(t.a-37.5)<1?`your sample had ${t.a} My-20 atoms, almost exactly the expected 37.5 (75% of 50), so your value is very close.`:`by chance, your sample had ${t.a} My-20 atoms, ${Math.round(Math.abs(t.a-37.5))} ${t.a>37.5?'more':'fewer'} than the expected 37.5 (75% of 50).`} Your data was <b>not</b> changed to match the theory.</p>
    <p class="note small">Average atomic mass is a <b>weighted average</b>, not a simple mean. A simple mean of 20.0 and 22.0 would be 21.0 amu, but because about three out of four atoms are My-20, the average is pulled toward 20.0.</p></div>`:'<div class="row"><button class="btn" id="pdRev">Reveal the expected value</button></div>'):''}
  ${nextBtn('pD')}</section>`}
-function pDw(){const st=S.pD,rr=()=>show('pD',true);wireCalc();$$('[data-pd]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pd]=e.value;delete fbPD[e.dataset.pd];save()});
+function pDw(){const st=S.pD,rr=()=>show('pD',true);dcalcWire();$$('[data-pd]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pd]=e.value;delete fbPD[e.dataset.pd];save()});
  const c=$('#pdChk');if(c)c.onclick=()=>{const ok=dOK();if(!ok.a){fbPD.f20=dFrac(20,pdv('f20'));fbPD.f22=dFrac(22,pdv('f22'));if(fbPD.f20[0]&&fbPD.f22[0]&&!near(pdv('f20')+pdv('f22'),1,0.011))fbPD.f22=[false,'Your two fractions should add up to 1.']}
   else if(!ok.b){fbPD.c20=dContrib(20,pdv('c20'),pdv('f20'));fbPD.c22=dContrib(22,pdv('c22'),pdv('f22'))}else fbPD.avg=dAvg(pdv('avg'),pdv('c20'),pdv('c22'));save();rr()};
  const r=$('#pdRev');if(r)r.onclick=()=>{st.rev=true;save();rr()};wireNext()}
+
+/* ---------- Part D built-in calculator (exact decimals; separate from the floating one) ---------- */
+const DC={expr:'',hist:[],ans:null,msg:''};
+function dcalcHTML(){return `<h3>🧮 Calculator</h3><p class="small muted" style="margin:0">Use it for Steps 1–3, for example <span class="mono">${t2()?t2().a:37} ÷ 50</span> or <span class="mono">20.0 × 0.74</span>. Then type your answer in the box.</p>
+ <input id="dcIn" class="calcin" aria-label="Calculator expression. Type, then press Enter." placeholder="e.g. 20.0×0.74" value="${esc(DC.expr)}" autocomplete="off" spellcheck="false" inputmode="decimal">
+ <div class="calcout ${DC.msg?'err':''}" id="dcOut" aria-live="polite">${DC.msg?esc(DC.msg):DC.hist.length?esc(DC.hist[0].show):'0'}</div>
+ <div class="calckeys">${[['7'],['8'],['9'],['÷','/','divide'],['4'],['5'],['6'],['×','*','times'],['1'],['2'],['3'],['−','-','minus'],['0'],['.','.','decimal point'],['(','(','open parenthesis'],['+','+','plus'],[')',')','close parenthesis'],['Ans','Ans','previous answer'],['C','C','clear'],['⌫','BK','backspace'],['=','=','equals']].map(([l,v,a])=>`<button type="button" class="ck ${l==='='?'eq':''} ${/[÷×−+]/.test(l)&&l.length===1?'op':''}" data-dk="${esc(v||l)}" aria-label="${a||l}">${l}</button>`).join('')}</div>
+ <div class="calchist">${DC.hist.length?DC.hist.map((h,i)=>`<button type="button" class="ch" data-dh="${i}" title="Insert this value"><span>${esc(h.expr)}</span><b>= ${esc(h.show)}</b></button>`).join(''):'<p class="small muted" style="margin:0">Your calculations will be listed here.</p>'}</div>`}
+function dcalcRender(focus){const box=$('#dcalc');if(!box)return;box.innerHTML=dcalcHTML();dcalcWire();if(focus){const i=$('#dcIn');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function dcalcDo(){DC.msg='';try{const v=calcEval(DC.expr,DC.ans);DC.ans=v;DC.hist.unshift({expr:DC.expr.replace(/\*/g,'×').replace(/\//g,'÷'),show:calcShow(v),full:(t=>t.includes('.')?t.replace(/0+$/,'').replace(/\.$/,''):t)(dStr(v.s>20?dRound(v,20):v))});DC.hist=DC.hist.slice(0,6);DC.expr=''}
+ catch(e){DC.msg=e==='div0'?'Error: cannot divide by zero':e==='noans'?'Error: no previous answer yet':e==='empty'?'':'Error: check the expression'}dcalcRender(true)}
+function dcalcKey(k){DC.msg='';if(k==='=')return dcalcDo();if(k==='C')DC.expr='';else if(k==='BK')DC.expr=DC.expr.slice(0,-1);else{if(/^[+*/]$/.test(k)&&DC.expr===''&&DC.ans!=null)DC.expr='Ans';DC.expr+=k}dcalcRender(true)}
+function dcalcWire(){const i=$('#dcIn');if(!i)return;i.oninput=()=>{DC.expr=i.value};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();DC.expr=i.value;dcalcDo()}};
+ $$('[data-dk]').forEach(b=>b.onclick=()=>dcalcKey(b.dataset.dk));$$('[data-dh]').forEach(b=>b.onclick=()=>{DC.expr+=DC.hist[+b.dataset.dh].full;dcalcRender(true)})}
 
 /* ---------- Part E: analyze and conclude ---------- */
 let fbPE={};
