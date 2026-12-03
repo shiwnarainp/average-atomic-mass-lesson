@@ -284,7 +284,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
 .ch{display:flex;justify-content:space-between;gap:8px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-family:var(--mono);font-size:.82rem;color:var(--ink);cursor:pointer}
 .ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch b{white-space:nowrap}
 @media print{#printReport button.dg{display:inline-grid!important;place-items:center}#printReport .dg.is-sig{background:#ddd!important;color:#000!important}}
-.atoms2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.afig{margin:0;display:grid;justify-items:center;gap:4px}.atomsvg{width:100%;max-width:280px;height:auto}.atomsvg [data-part]{cursor:pointer}.atomsvg [data-part]:hover,.atomsvg [data-part]:focus{stroke:var(--accent);stroke-width:3;outline:none}
+.atoms2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.afig{margin:0;display:grid;justify-items:center;gap:4px}.atomsvg{width:100%;max-width:280px;height:auto}.atomsvg [data-part]{cursor:pointer}.atomsvg [data-part]:hover,.atomsvg [data-part]:focus{stroke:var(--accent);stroke-width:3;outline:none}.atomsvg [data-part].picked{stroke:#16a34a;stroke-width:3.5}.atomsvg{touch-action:manipulation}
 .orb{transform-origin:130px 130px;animation:orbspin linear infinite}@keyframes orbspin{to{transform:rotate(360deg)}}
 .pinfo{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2);min-height:56px}.pinfo p{margin:2px 0}
 .bench{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.3fr);gap:10px;align-items:stretch;margin:6px 0 10px}.station{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;background:var(--panel2)}.station>b{font-size:.85rem;text-align:center}
@@ -533,7 +533,7 @@ function atomSVG(iso,big){const N=ZM+ISO[iso].n,pos=nucleusPos(N),ord=sshuf(N,'n
  ord.forEach((j,i)=>{const [x,y]=pos[i],k=j<ZM?'p':'n';s+=`<circle class="pt-${k}" data-part="${k}" data-iso="${iso}" cx="${f1(x)}" cy="${f1(y)}" r="6.6" fill="${k==='p'?C_P:C_N}" stroke="var(--particle-edge,#111)" stroke-width="1" tabindex="0" role="button" aria-label="${k==='p'?'proton':'neutron'}"/>`});
  const shell=(r,n,dur,off)=>{let g=`<g class="orb" style="animation-duration:${dur}s">`;for(let i=0;i<n;i++){const a=(off+i*360/n)*Math.PI/180;g+=`<circle data-part="e" data-iso="${iso}" cx="${f1(130+r*Math.cos(a))}" cy="${f1(130+r*Math.sin(a))}" r="6" fill="${C_E}" stroke="var(--particle-edge,#111)" tabindex="0" role="button" aria-label="electron"/>`}return g+'</g>'};
  s+=shell(62,2,9,0)+shell(104,8,16,20);
- if(sel&&sel.iso==iso)s+=`<text x="130" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Selected: ${sel.k==='p'?'proton':sel.k==='n'?'neutron':'electron'}</text>`;
+ s+=`<text class="sellbl" data-sel="${iso}" x="130" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${sel&&sel.iso==iso?'Selected: '+PINFO[sel.k][0].toLowerCase():''}</text>`;
  return s+'</svg>'}
 const PINFO={p:['Proton',C_P,'RED','+1','≈ 1 amu','in the nucleus','The number of protons (10) is the atomic number. Both isotopes have 10, so they are the same element.'],
  n:['Neutron',C_N,'BLUE','0 (neutral)','≈ 1 amu','in the nucleus','Neutrons add mass but no charge. My-20 has 10 neutrons; My-22 has 12, which makes it 2 amu heavier.'],
@@ -545,19 +545,26 @@ const QA={s:{q:'1. What is the same about both isotopes?',o:[['They have the sam
  w:{q:'3. Why do the two isotopes have different masses?',o:[['My-22 has 2 more neutrons, and each neutron has a mass of about 1 amu',1,'Mass number = protons + neutrons: 10 + 10 = 20 and 10 + 12 = 22.'],['My-22 has more electrons',0,'Electrons have almost no mass, and both have 10.'],['My-22 has bigger protons',0,'All protons are identical.'],['My-22 has more protons',0,'Both have 10 protons.']]}};
 const seenAll=()=>['p','n','e'].every(k=>S.pA.seen[k]);
 const pADone=()=>seenAll()&&['s','d','w'].every(k=>mcOK(QA[k],S.pA.q,k));
+const seenBadges=()=>['p','n','e'].map(k=>`<span class="badge ${S.pA.seen[k]?'ok':''}">${S.pA.seen[k]?'✓ ':''}${PINFO[k][0].toLowerCase()}</span>`).join(' ');
+function pinfoHTML(){const sel=S.pA.sel,inf=sel?PINFO[sel.k]:null;return inf?`<p><span class="dot" style="background:${inf[1]}"></span><b>${inf[0]}</b> (${inf[2]}) in My-${sel.iso} · charge ${inf[3]} · mass ${inf[4]} · located ${inf[5]}.</p><p class="small">${inf[6]}</p>`:'<p class="small muted">Click or tap a red, blue, or grey particle. (Keyboard: Tab to a particle, then press Enter.)</p>'}
 function pA(){const st=S.pA,sel=st.sel,inf=sel?PINFO[sel.k]:null;
  return `<section><div class="shead"><div class="t"><p class="eyebrow">Part A · 5 min</p><h2>Explore the isotopes of Mystarium</h2><p>Scientists have discovered a fictional element, <b>Mystarium (My)</b>, with two naturally occurring ${T('isotope','isotopes')}: <b>My-20</b> (20.0 amu) and <b>My-22</b> (22.0 amu). Scientists think My-20 is more common, but the exact abundances in the sample are unknown.</p>
  <p><b>Your mission:</b> analyze a sample of Mystarium, calculate the relative abundance of each isotope, and determine its average atomic mass.</p></div></div>
  <div class="note"><b>Scientific note:</b> Mystarium is entirely fictional. For this simulation only, it has an ${T('atomic number')} of 10. In the real Periodic Table, atomic number 10 belongs to <b>neon (Ne)</b>; Mystarium is not neon and does not replace it.</div>
- <div class="card"><h3>Click the particles to identify them</h3><p class="small"><span class="dot" style="background:${C_P}"></span>${T('proton','Protons')}: red · <span class="dot" style="background:${C_N}"></span>${T('neutron','Neutrons')}: blue · <span class="dot" style="background:${C_E}"></span>${T('electron','Electrons')}: grey. Identify all three kinds: ${['p','n','e'].map(k=>`<span class="badge ${st.seen[k]?'ok':''}">${st.seen[k]?'✓ ':''}${PINFO[k][0].toLowerCase()}</span>`).join(' ')}</p>
+ <div class="card"><h3>Click the particles to identify them</h3><p class="small"><span class="dot" style="background:${C_P}"></span>${T('proton','Protons')}: red · <span class="dot" style="background:${C_N}"></span>${T('neutron','Neutrons')}: blue · <span class="dot" style="background:${C_E}"></span>${T('electron','Electrons')}: grey. Identify all three kinds: <span id="seenB">${seenBadges()}</span></p>
   <div class="atoms2"><figure class="afig"><figcaption><b>Mystarium-20</b> (My-20)</figcaption>${atomSVG(20)}</figure><figure class="afig"><figcaption><b>Mystarium-22</b> (My-22)</figcaption>${atomSVG(22)}</figure></div>
-  <div class="pinfo" aria-live="polite">${inf?`<p><span class="dot" style="background:${inf[1]}"></span><b>${inf[0]}</b> (${inf[2]}) in My-${sel.iso} · charge ${inf[3]} · mass ${inf[4]} · located ${inf[5]}.</p><p class="small">${inf[6]}</p>`:'<p class="small muted">Click or tap a red, blue, or grey particle. (Keyboard: Tab to a particle, then press Enter.)</p>'}</div></div>
+  <div class="pinfo" id="pinfo" aria-live="polite">${pinfoHTML()}</div></div>
  <div class="wide"><div class="card"><h3>Particle counts</h3><table class="tbl4"><thead><tr><th scope="col">Particle</th><th scope="col">My-20</th><th scope="col">My-22</th></tr></thead><tbody><tr><td><span class="dot" style="background:${C_P}"></span>Protons</td><td>10</td><td>10</td></tr><tr><td><span class="dot" style="background:${C_N}"></span>Neutrons</td><td>10</td><td>12</td></tr><tr><td><span class="dot" style="background:${C_E}"></span>Electrons</td><td>10</td><td>10</td></tr><tr><td>${T('mass number','Mass number')}</td><td>20</td><td>22</td></tr><tr><td>Isotopic mass</td><td>20.0 amu</td><td>22.0 amu</td></tr></tbody></table></div>
  <div class="card">${['s','d','w'].map(k=>mcHTML(k,QA[k],st.q)).join('')}${hint('a1','The element is set by the protons. Compare the blue neutrons: each neutron adds about 1 amu.')}</div></div>
- ${seenAll()?'':'<p class="small muted">Identify a proton, a neutron, and an electron to finish Part A.</p>'}${nextBtn('pA')}</section>`}
+ ${seenAll()?'':'<p class="small muted" id="seenNote">Identify a proton, a neutron, and an electron to finish Part A.</p>'}${nextBtn('pA')}</section>`}
 function pAw(){const st=S.pA,rr=()=>show('pA',true);wireMC($('#views'),st.q,null,rr);
- const pick=el=>{st.sel={k:el.dataset.part,iso:el.dataset.iso};st.seen[el.dataset.part]=1;save();rr()};
- $$('[data-part]').forEach(el=>{el.addEventListener('click',()=>pick(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(el)}})});wireNext()}
+ const pick=el=>{const was=pADone();st.sel={k:el.dataset.part,iso:el.dataset.iso};st.seen[el.dataset.part]=1;save();
+  if(pADone()!==was){rr();return}
+  $$('[data-part].picked').forEach(x=>x.classList.remove('picked'));el.classList.add('picked');
+  $('#pinfo').innerHTML=pinfoHTML();$('#seenB').innerHTML=seenBadges();
+  $$('[data-sel]').forEach(t=>t.textContent=t.dataset.sel===st.sel.iso?'Selected: '+PINFO[st.sel.k][0].toLowerCase():'');
+  const nb=$('#seenNote');if(nb&&seenAll())nb.remove()};
+ $$('[data-part]').forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();pick(el)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(el)}})});wireNext()}
 
 /* ---------- Part B: collect and analyze a sample ---------- */
 const TRIALS=[20,50];
