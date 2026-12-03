@@ -372,6 +372,7 @@ h3.subh{margin:18px 0 0}.wide>.stack,.wide>.note{align-self:start}
   <div class="tools">
     <select id="modeSel" hidden aria-hidden="true"><option value="45">45</option></select>
     <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="calcBtn" aria-expanded="false" aria-controls="calcPanel">🧮 Calculator</button>
     <button class="btn ghost sm" id="printBtn" aria-expanded="false">PRINT</button>
     <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
     <button class="btn ghost sm" id="readBtn" aria-pressed="false">Read aloud: off</button>
@@ -603,6 +604,8 @@ function pBw(){const st=S.pB,rr=()=>show('pB',true);wireMC($('#views'),st.q,null
    if(v===20)st.cur.a++;else st.cur.b++;const b=$('#bin'+v);b.insertAdjacentHTML('beforeend',`<i class="atomdot s${v} pop"></i>`);$('#c20').textContent=st.cur.a;$('#c22').textContent=st.cur.b;runB=setTimeout(tick,dt)};
   runB=setTimeout(tick,dt)};wireNext()}
 
+const wireCalc=()=>$$('[data-opencalc]').forEach(b=>b.onclick=()=>{if(typeof calcToggle==='function')calcToggle(true)});
+
 /* ---------- Part C: percent abundance ---------- */
 let fbPC={};
 const pct=(i,iso)=>{const t=tr(i);return t?100*(iso===20?t.a:t.b)/t.n:NaN};
@@ -625,8 +628,8 @@ function pC(){const st=S.pC,show1=st.chk;
  <div class="wide"><div class="card"><h3>Your data</h3><table class="tbl4 data"><thead><tr><th scope="col">Trial</th><th scope="col">Total</th><th scope="col">My-20</th><th scope="col">My-22</th></tr></thead><tbody>${TRIALS.map((N,i)=>`<tr><td>${i+1}</td><td>${N}</td><td>${tr(i).a}</td><td>${tr(i).b}</td></tr>`).join('')}</tbody></table>
   ${S.level<=2?`<p class="small"><b>Example setup</b> (Trial 1, My-20): (${tr(0).a} ÷ 20) × 100 = ?</p>`:''}${hint('c1','Divide the count of one isotope by the total atoms in that trial (20 or 50), then multiply by 100. The two percentages in a trial should add to 100%.')}</div>
  <div class="card"><h3>Relative abundance (%)</h3><table class="tbl4 data calc"><thead><tr><th scope="col">Trial</th><th scope="col">My-20 abundance (%)</th><th scope="col">My-22 abundance (%)</th></tr></thead><tbody>${[0,1].map(i=>`<tr><td>${i+1}</td>${cell(i,20)}${cell(i,22)}</tr>`).join('')}</tbody></table>
-  <div class="row"><button class="btn" id="pcChk">Check My Calculations</button></div>${show1?`<ul class="small sumlist">${sumMsg(0)}${sumMsg(1)}</ul>${pCDone()?'<p class="fb ok">All four percentages are correct.</p>':'<p class="small">Fix the boxes marked in red, then check again.</p>'}`:''}</div></div>${nextBtn('pC')}</section>`}
-function pCw(){const st=S.pC;$$('[data-pc]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pc]=e.value;save()});
+  <div class="row"><button class="btn" id="pcChk">Check My Calculations</button><button class="btn ghost sm" data-opencalc type="button">🧮 Calculator</button></div>${show1?`<ul class="small sumlist">${sumMsg(0)}${sumMsg(1)}</ul>${pCDone()?'<p class="fb ok">All four percentages are correct.</p>':'<p class="small">Fix the boxes marked in red, then check again.</p>'}`:''}</div></div>${nextBtn('pC')}</section>`}
+function pCw(){const st=S.pC;wireCalc();$$('[data-pc]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pc]=e.value;save()});
  $('#pcChk').onclick=()=>{const miss=CK.filter(([i,iso])=>String(st.in[ckey(i,iso)]||'').trim()==='');if(miss.length&&!confirm('Some boxes are empty. Check anyway?'))return;st.chk=true;save();show('pC',true)};wireNext()}
 
 /* ---------- Part D: average atomic mass (Trial 2) ---------- */
@@ -654,14 +657,14 @@ function pD(){const st=S.pD,ok=dOK(),t=t2(),inp=(k,lbl,w)=>{const f=fbPD[k];retu
   ${ok.b?`<div class="dstep ${ok.c?'okstep':''}"><p><b>Step 3.</b> Add the contributions.</p>
    <div class="eqrow"><span class="mono">Average Atomic Mass = ${esc(st.in.c20)} + ${esc(st.in.c22)} =</span>${inp('avg','Average atomic mass in amu',100)}<span>amu</span></div>${fbPD.avg&&!fbPD.avg[0]?fbB(fbPD.avg):''}
    ${hint('d3','Add the two numbers from Step 2. Your answer must fall between 20.0 and 22.0 amu, closer to the more abundant isotope.')}</div>`:''}
-  ${ok.c?'':`<div class="row"><button class="btn" id="pdChk">${ok.b?'Check My Answer':'Check this step'}</button><span class="small muted">Reasonable rounding is accepted.</span></div>`}
+  ${ok.c?'':`<div class="row"><button class="btn" id="pdChk">${ok.b?'Check My Answer':'Check this step'}</button><button class="btn ghost sm" data-opencalc type="button">🧮 Calculator</button><span class="small muted">Reasonable rounding is accepted.</span></div>`}
   ${ok.c?`<p class="fb ok">✓ Your experimental average atomic mass: <b>${esc(st.in.avg)} amu</b>.</p>`:''}</div>
  ${ok.c?(st.rev?`<div class="card reveal"><h3>The expected (theoretical) value</h3><p>The analyzer’s hidden settings were <b>75% My-20</b> and <b>25% My-22</b>.</p><p class="eqbig">(20.0 × 0.75) + (22.0 × 0.25) = 15.0 + 5.5 = <b>20.5 amu</b></p>
    <table class="tbl4"><tbody><tr><td>Your experimental value (Trial 2)</td><td><b>${r2(avgX())} amu</b></td></tr><tr><td>${T('theoretical value','Theoretical value')}</td><td><b>20.5 amu</b></td></tr><tr><td>Difference</td><td>${diff>0?'+':''}${diff} amu</td></tr></tbody></table>
    <p>Your value may differ from 20.5 amu because your 50 atoms were collected at <b>random</b>: ${Math.abs(t.a-37.5)<1?`your sample had ${t.a} My-20 atoms, almost exactly the expected 37.5 (75% of 50), so your value is very close.`:`by chance, your sample had ${t.a} My-20 atoms, ${Math.round(Math.abs(t.a-37.5))} ${t.a>37.5?'more':'fewer'} than the expected 37.5 (75% of 50).`} Your data was <b>not</b> changed to match the theory.</p>
    <p class="note small">Average atomic mass is a <b>weighted average</b>, not a simple mean. A simple mean of 20.0 and 22.0 would be 21.0 amu, but because about three out of four atoms are My-20, the average is pulled toward 20.0.</p></div>`:'<div class="row"><button class="btn" id="pdRev">Reveal the expected value</button></div>'):''}
  ${nextBtn('pD')}</section>`}
-function pDw(){const st=S.pD,rr=()=>show('pD',true);$$('[data-pd]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pd]=e.value;delete fbPD[e.dataset.pd];save()});
+function pDw(){const st=S.pD,rr=()=>show('pD',true);wireCalc();$$('[data-pd]').forEach(e=>e.oninput=()=>{st.in[e.dataset.pd]=e.value;delete fbPD[e.dataset.pd];save()});
  const c=$('#pdChk');if(c)c.onclick=()=>{const ok=dOK();if(!ok.a){fbPD.f20=dFrac(20,pdv('f20'));fbPD.f22=dFrac(22,pdv('f22'));if(fbPD.f20[0]&&fbPD.f22[0]&&!near(pdv('f20')+pdv('f22'),1,0.011))fbPD.f22=[false,'Your two fractions should add up to 1.']}
   else if(!ok.b){fbPD.c20=dContrib(20,pdv('c20'),pdv('f20'));fbPD.c22=dContrib(22,pdv('c22'),pdv('f22'))}else fbPD.avg=dAvg(pdv('avg'),pdv('c20'),pdv('c22'));save();rr()};
  const r=$('#pdRev');if(r)r.onclick=()=>{st.rev=true;save();rr()};wireNext()}
@@ -734,6 +737,37 @@ const DONE={pA:pADone,pB:pBDone,pC:()=>S.pB.t.length===2&&pCDone(),pD:()=>S.pB.t
 const VIEWS={pA:[pA,pAw],pB:[pB,pBw],pC:[needB(pC),pCw],pD:[needB(pD),pDw],pE:[needB(pE),pEw]};
 
 window.PRINT_HOME='https://shiwnarainp.github.io/average-atomic-mass-lesson/';
+
+/* ---------- calculator (exact decimals, shows the full display like a real calculator) ---------- */
+const CALC={hist:[],ans:null,expr:''};
+function normCalc(t){return String(t).toUpperCase().replace(/\s+/g,'').replace(/[×X·]10\^/g,'E').replace(/\*10\^/g,'E').replace(/[×X·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/EE/g,'E')}
+function calcEval(src,ans){const s=normCalc(src);let i=0;if(!s)throw 'empty';const lim=v=>v.s>60?dRound(v,60):v;
+ const num=()=>{const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/);if(!m)throw 'syntax';i+=m[0].length;return toDec(parseNum(m[1]+(m[2]?'e'+m[2].slice(1):'')))};
+ const atom=()=>{const c=s[i];if(c==='('){i++;const v=expr();if(s[i]!==')')throw 'syntax';i++;return v}if(c==='-'){i++;const v=atom();return {n:-v.n,s:v.s}}if(c==='+'){i++;return atom()}if(s.startsWith('ANS',i)){i+=3;if(!ans)throw 'noans';return ans}return num()};
+ const term=()=>{let v=atom();while(s[i]==='*'||s[i]==='/'||s[i]==='('||(s[i]&&s.startsWith('ANS',i))){const o=s[i]==='*'||s[i]==='/'?s[i++]:'*',r=atom();if(o==='/'){if(r.n===0n)throw 'div0';v=lim(dDiv(v,r))}else v=lim(dMul(v,r))}return v};
+ const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],r=term();v=o==='+'?dAdd(v,r):dSub(v,r)}return v};
+ const v=expr();if(i!==s.length)throw 'syntax';return v}
+function calcShow(v){if(v.n===0n)return '0';const r=roundSig(v,10).dec,e=msd(r),neg=r.n<0n;let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';
+ if(e>=10||e<=-6){const m=d[0]+(d.length>1?'.'+d.slice(1):'');return (neg?'−':'')+m+' × 10'+supStr(e)}
+ let s=dStr(r).replace('-','−');if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s}
+function calcPanelHTML(){return `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Calculator</h3><button class="btn ghost sm" id="calcClose" aria-label="Close calculator">✕</button></div>
+ <input id="calcIn" class="calcin" aria-label="Calculator expression. Type, then press Enter." placeholder="e.g. (12.5+3.42)/2.0" value="${esc(CALC.expr)}" autocomplete="off" spellcheck="false" inputmode="decimal">
+ <div class="calcout" id="calcOut" aria-live="polite">${CALC.hist.length?esc(CALC.hist[0].show):'0'}</div>
+ <div class="calckeys">${[['7'],['8'],['9'],['÷','/','divide'],['4'],['5'],['6'],['×','*','times'],['1'],['2'],['3'],['−','-','minus'],['0'],['.','.','decimal point'],['(−)','-','negative'],['+','+','plus'],['(','(','open parenthesis'],[')',')','close parenthesis'],['EE','E','times ten to the power'],['Ans','Ans','previous answer'],['C','C','clear'],['⌫','BK','backspace'],['=','=','equals']].map(([l,v,a])=>`<button type="button" class="ck ${l==='='?'eq':''} ${/[÷×−+]/.test(l)&&l.length===1?'op':''}" data-ck="${esc(v||l)}" aria-label="${a||l}">${l}</button>`).join('')}</div>
+ <div class="calchist">${CALC.hist.length?CALC.hist.map((h,i)=>`<button type="button" class="ch" data-ch="${i}" title="Insert this full value"><span>${esc(h.expr)}</span><b>= ${esc(h.show)}</b></button>`).join(''):'<p class="small muted" style="margin:0">Your calculations will be listed here.</p>'}</div>
+ <p class="small muted" style="margin:0">A calculator doesn’t know about significant figures: it drops trailing zeros (2.50 shows as 2.5) and shows extra digits. <b>You</b> decide the precision. <b>Ans</b> keeps every digit, so you don’t round intermediate values.</p>`}
+function calcRender(){const p=$('#calcPanel');if(!p||p.hidden)return;const f=document.activeElement&&document.activeElement.id==='calcIn';p.innerHTML=calcPanelHTML();calcWire();if(f){const i=$('#calcIn');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function calcDo(){const out=$('#calcOut');try{const v=calcEval(CALC.expr,CALC.ans);const show=calcShow(v);CALC.ans=v;CALC.hist.unshift({expr:CALC.expr.replace(/\*/g,'×').replace(/\//g,'÷'),show,full:(t=>t.includes('.')?t.replace(/0+$/,'').replace(/\.$/,''):t)(dStr(v.s>20?dRound(v,20):v))});CALC.hist=CALC.hist.slice(0,8);CALC.expr='';calcRender()}
+ catch(e){out.textContent=e==='div0'?'Error: cannot divide by zero':e==='noans'?'Error: no previous answer yet':e==='empty'?'0':'Error: check the expression';out.classList.add('err');setTimeout(()=>out.classList.remove('err'),900)}}
+function calcKey(k){const i=$('#calcIn');if(k==='=')return calcDo();if(k==='C'){CALC.expr='';calcRender();return}if(k==='BK'){CALC.expr=CALC.expr.slice(0,-1);calcRender();return}
+ if(k==='Ans'&&CALC.ans==null){$('#calcOut').textContent='Error: no previous answer yet';return}
+ if(/^[+\-*/]$/.test(k)&&CALC.expr===''&&CALC.ans!=null&&k!=='-')CALC.expr='Ans';CALC.expr+=k;calcRender()}
+function calcWire(){const i=$('#calcIn');i.oninput=()=>{CALC.expr=i.value};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();CALC.expr=i.value;calcDo()}else if(e.key==='Escape'){calcToggle(false)}};
+ $$('[data-ck]').forEach(b=>b.onclick=()=>calcKey(b.dataset.ck));$$('[data-ch]').forEach(b=>b.onclick=()=>{CALC.expr+=CALC.hist[+b.dataset.ch].full;calcRender();$('#calcIn').focus()});
+ $('#calcClose').onclick=()=>calcToggle(false)}
+function calcToggle(on){let p=$('#calcPanel');if(!p){p=document.createElement('div');p.id='calcPanel';p.className='calcpanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Calculator');p.hidden=true;document.body.appendChild(p)}
+ p.hidden=!on;$('#calcBtn').setAttribute('aria-expanded',String(on));if(on){p.innerHTML=calcPanelHTML();calcWire();$('#calcIn').focus()}else $('#calcBtn').focus()}
+$('#calcBtn').onclick=()=>{const p=$('#calcPanel');calcToggle(!p||p.hidden)};
 
 /* ---------- chrome ---------- */
 const visMods=()=>MODSF();

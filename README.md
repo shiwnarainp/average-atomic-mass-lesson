@@ -26,6 +26,7 @@ A 20–30 minute interactive virtual lab for 10th-grade New York State Regents C
 ## Other features
 
 - **Support levels:** Beginning (hints shown), Developing (sentence starters and example setups), Approaching, Proficient (no hints).
+- **Calculator:** a 🧮 Calculator button at the top (and beside the Check buttons in Parts C and D) opens an on-screen calculator. It has parentheses, Ans, EE and a history of results, and computes with exact decimals.
 - **Glossary:** 15 terms.
 - **Accessibility:** Read aloud on/off, reduced motion, light/dark themes, and keyboard access to the atom models.
 - **PRINT:** prints the lab report with the data tables, calculations, graph and CER. Choose **Save as PDF** to submit online.
